@@ -158,6 +158,24 @@ describe 'search', type: :feature, js: true do
       page.evaluate_script(frame).zip(before).each { |now, was| expect(now).to be_within(1).of(was) }
     end
 
+    it 'keeps the page where the reader scrolled it, and still draws it under the backdrop' do
+      visit '/learn/loading-state'
+      stub_pagefind
+      page.execute_script('window.scrollTo(0, 1000)')
+      expect(page.evaluate_script('window.scrollY')).to eq(1000)
+
+      open_search
+
+      expect(page.evaluate_script('window.scrollY')).to eq(1000)
+      # The body reaches past the window's bottom edge, so none of the page is cut off.
+      expect(page.evaluate_script('document.body.getBoundingClientRect().bottom >= window.innerHeight')).to be(true)
+
+      find('.search-dialog--input').send_keys(:escape)
+
+      expect(page).to have_no_css('up-modal.search-dialog')
+      expect(page.evaluate_script('window.scrollY')).to eq(1000)
+    end
+
     it 'restyles only its own modal' do
       visit '/support'
       find('a[href="/support/discussions"]').click

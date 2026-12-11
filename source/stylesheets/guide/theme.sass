@@ -6,11 +6,12 @@ html
   overflow-y: scroll
   overflow-x: hidden
 
+// The page scrolls on <html>, so <body> must grow with its content. While an overlay is
+// open, Unpoly clips the body (overflow-y: clip) to hide the page's scrollbar. A body
+// with a fixed height of 100% would then cut the page off below the first screen, and
+// the browser would clamp the scroll position to the top.
 body
-  height: 100%
-
-.screen
-  height: 100%
+  min-height: 100%
 
 a
   text-decoration: none
